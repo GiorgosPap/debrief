@@ -1,0 +1,22 @@
+{
+  "name": "debrief-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Visual viewer for Claude Code sessions",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @debrief/core && npm run build -w @debrief/server && npm run build -w @debrief/web",
+    "start": "node packages/server/dist/cli.js start",
+    "list": "node packages/server/dist/cli.js list",
+    "test": "npm run test -w @debrief/core",
+    "check:live": "npm run build -w @debrief/core && npm run build -w @debrief/server && node scripts/live-check.mjs",
+    "typecheck": "npm run typecheck -w @debrief/core && npm run typecheck -w @debrief/server && npm run typecheck -w @debrief/web"
+  }
+}

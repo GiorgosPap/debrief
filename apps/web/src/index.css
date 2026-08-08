@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+/*
+ * Theme is driven by a class on <html> rather than `prefers-color-scheme`, so
+ * a choice the user makes explicitly outranks what their OS happens to be set
+ * to. `dark:` variants stay available for the accent colours that need a
+ * different shade on light backgrounds.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Chrome is described semantically — canvas, panel, line, ink — so a component
+ * never names a colour. Switching themes is then one override block rather
+ * than a `dark:` prefix on every class in the app.
+ *
+ * Type is deliberate: Plex for the instrument panel, Source Serif for the
+ * few words that carry the story (brand, session title). Inter was the
+ * default AI-dashboard face; this is meant to feel like a flight recorder.
+ */
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #e6ebea;
+  --color-sidebar: #f0f3f2;
+  --color-panel: #f7f9f8;
+  --color-hover: #dde4e2;
+  --color-sunken: #dfe6e4;
+
+  --color-line: #c8d2cf;
+  --color-line-strong: #a8b5b1;
+
+  --color-ink: #14201e;
+  --color-ink-body: #2c3a37;
+  --color-ink-mid: #455552;
+  --color-ink-soft: #657370;
+  --color-ink-faint: #8a9693;
+
+  --color-mark: #0f766e;
+}
+
+.dark {
+  --color-canvas: #0b1211;
+  --color-sidebar: #0f1716;
+  --color-panel: #141c1b;
+  --color-hover: #1c2725;
+  --color-sunken: #080e0d;
+
+  --color-line: #24302e;
+  --color-line-strong: #364543;
+
+  --color-ink: #e8efed;
+  --color-ink-body: #c5d0cd;
+  --color-ink-mid: #8fa09c;
+  --color-ink-soft: #6b7a76;
+  --color-ink-faint: #4d5956;
+
+  --color-mark: #2dd4bf;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 480px at 100% 0%, color-mix(in srgb, var(--color-mark) 10%, transparent), transparent 50%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-panel) 55%, transparent), transparent 280px),
+    var(--color-canvas);
+  color: var(--color-ink-body);
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01' on, 'cv11' on;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 2px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-faint);
+  background-clip: content-box;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+
+.live-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
