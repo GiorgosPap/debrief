@@ -1,14 +1,15 @@
 import { create } from 'zustand';
 
-export type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'dark' | 'command';
 
+const THEMES: Theme[] = ['light', 'dark', 'command'];
 const STORAGE_KEY = 'debrief-theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 function storedTheme(): Theme | undefined {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return value === 'dark' || value === 'light' ? value : undefined;
+    return (THEMES as string[]).includes(value ?? '') ? (value as Theme) : undefined;
   } catch {
     // Private browsing and blocked storage should not break the app.
     return undefined;
@@ -16,7 +17,11 @@ function storedTheme(): Theme | undefined {
 }
 
 function apply(theme: Theme): void {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
+  // `command` builds on the dark palette (Tailwind's `dark:` utility classes
+  // still need to fire), then layers its own colours and type on top via the
+  // `.command` class.
+  document.documentElement.classList.toggle('dark', theme === 'dark' || theme === 'command');
+  document.documentElement.classList.toggle('command', theme === 'command');
 }
 
 interface ThemeState {
@@ -30,7 +35,11 @@ interface ThemeState {
 export const useTheme = create<ThemeState>((set, get) => ({
   // The inline script in index.html has already applied a theme by now, so
   // reading it back avoids a flash of the wrong colours on first paint.
-  theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+  theme: document.documentElement.classList.contains('command')
+    ? 'command'
+    : document.documentElement.classList.contains('dark')
+      ? 'dark'
+      : 'light',
   explicit: storedTheme() !== undefined,
 
   setTheme: (theme) => {
@@ -43,7 +52,10 @@ export const useTheme = create<ThemeState>((set, get) => ({
     set({ theme, explicit: true });
   },
 
-  toggle: () => get().setTheme(get().theme === 'dark' ? 'light' : 'dark'),
+  toggle: () => {
+    const next = THEMES[(THEMES.indexOf(get().theme) + 1) % THEMES.length] ?? 'light';
+    get().setTheme(next);
+  },
 }));
 
 // Follow the OS, but only until the user expresses a preference of their own.

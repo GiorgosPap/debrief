@@ -5,7 +5,7 @@ import { Verdict } from './components/Verdict.js';
 import { Turns } from './components/Turns.js';
 import { Chat } from './components/Chat.js';
 import { MapView } from './components/MapView.js';
-import { LabShell } from './lab/LabShell.js';
+import { Advanced } from './components/Advanced.js';
 
 export function App() {
   const init = useFlow((state) => state.init);
@@ -14,7 +14,6 @@ export function App() {
   const loading = useFlow((state) => state.loading);
   const error = useFlow((state) => state.error);
   const lens = useFlow((state) => state.lens);
-  const workspace = useFlow((state) => state.workspace);
 
   useEffect(() => {
     init();
@@ -25,9 +24,7 @@ export function App() {
       <Sidebar />
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {workspace === 'lab' ? (
-          <LabShell />
-        ) : error ? (
+        {error ? (
           <Notice title="Cannot reach the Debrief server" detail={error} />
         ) : loading ? (
           <Notice title="Looking for sessions…" />
@@ -47,6 +44,11 @@ export function App() {
           <>
             <Verdict view={view} />
             <MapView view={view} />
+          </>
+        ) : lens === 'advanced' ? (
+          <>
+            <Verdict view={view} />
+            <Advanced view={view} />
           </>
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto">

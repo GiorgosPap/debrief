@@ -7,7 +7,7 @@ import { TONE, turnTone } from '../kinds.js';
 import { WorkGlyphs } from './Glyphs.js';
 import { ActivityList } from './Timeline.js';
 import { SessionStrip } from './SessionStrip.js';
-import { Empty, cx } from './ui.js';
+import { Empty, FOCUS_RING, cx } from './ui.js';
 
 /**
  * The session as chapters.
@@ -49,7 +49,7 @@ export function Turns({ view }: { view: SessionView }) {
 
       {/* One quiet control row. Density is the only axis that changes how much
           you read; everything else waits until you open a chapter. */}
-      <div className="mt-5 mb-2 flex items-center gap-3 text-[11px]">
+      <div className="mt-5 mb-2 flex items-center gap-3 text-2xs">
         <div className="flex items-center gap-0.5">
           {(Object.keys(DENSITY) as Density[]).map((option) => (
             <button
@@ -57,8 +57,9 @@ export function Turns({ view }: { view: SessionView }) {
               type="button"
               onClick={() => setDensity(option)}
               className={cx(
-                'px-2 py-1 transition-colors',
+                'rounded px-2 py-1 transition-colors',
                 option === density ? 'text-ink' : 'text-ink-faint hover:text-ink-mid',
+                FOCUS_RING,
               )}
             >
               {DENSITY[option].label}
@@ -71,8 +72,9 @@ export function Turns({ view }: { view: SessionView }) {
             type="button"
             onClick={() => setProblemsOnly(!problemsOnly)}
             className={cx(
-              'transition-colors',
+              'rounded transition-colors',
               problemsOnly ? TONE.alert.text : 'text-ink-faint hover:text-ink-mid',
+              FOCUS_RING,
             )}
           >
             Problems only
@@ -83,7 +85,7 @@ export function Turns({ view }: { view: SessionView }) {
         <button
           type="button"
           onClick={() => setAllTurns(!allOpen)}
-          className="ml-auto text-ink-faint transition-colors hover:text-ink-mid"
+          className={cx('ml-auto rounded text-ink-faint transition-colors hover:text-ink-mid', FOCUS_RING)}
         >
           {allOpen ? 'Collapse' : 'Expand all'}
         </button>
@@ -131,11 +133,12 @@ function Chapter({ turn, open, onToggle }: { turn: Turn; open: boolean; onToggle
         className={cx(
           'flex w-full items-start gap-3 px-3.5 py-2.5 text-left',
           expandable ? 'cursor-pointer' : 'cursor-default',
+          FOCUS_RING,
         )}
       >
         <span
           className={cx(
-            'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[11px] font-semibold tabular-nums',
+            'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-2xs font-semibold tabular-nums',
             tone === 'neutral' ? 'bg-hover text-ink-soft' : `${TONE[tone].soft} ${TONE[tone].text}`,
           )}
         >
@@ -147,7 +150,7 @@ function Chapter({ turn, open, onToggle }: { turn: Turn; open: boolean; onToggle
               works if the block class is left off. */}
           <span
             className={cx(
-              'text-[13.5px] leading-snug text-ink',
+              'text-sm leading-snug text-ink',
               open ? 'block whitespace-pre-wrap' : 'line-clamp-2',
             )}
           >
@@ -156,7 +159,7 @@ function Chapter({ turn, open, onToggle }: { turn: Turn; open: boolean; onToggle
 
           <span
             className={cx(
-              'mt-1 block text-[12.5px] font-medium',
+              'mt-1 block text-xs font-medium',
               tone === 'neutral' ? 'text-ink-mid' : TONE[tone].text,
             )}
           >
@@ -166,7 +169,7 @@ function Chapter({ turn, open, onToggle }: { turn: Turn; open: boolean; onToggle
           <WorkGlyphs turn={turn} className="mt-1.5" />
         </span>
 
-        <span className="flex shrink-0 items-center gap-2 pt-0.5 text-[11px] tabular-nums text-ink-faint">
+        <span className="flex shrink-0 items-center gap-2 pt-0.5 text-2xs tabular-nums text-ink-faint">
           {density !== 'summary' && turn.durationMs > 2000 ? (
             <span>{formatDuration(turn.durationMs)}</span>
           ) : null}
@@ -176,7 +179,7 @@ function Chapter({ turn, open, onToggle }: { turn: Turn; open: boolean; onToggle
               className={cx('h-3 w-3 transition-transform', open && 'rotate-90')}
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="1.7"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -194,8 +197,8 @@ function Chapter({ turn, open, onToggle }: { turn: Turn; open: boolean; onToggle
       ) : null}
 
       {open && turn.reply ? (
-        <p className="border-t border-line px-4 py-2.5 text-[12.5px] leading-relaxed text-ink-mid">
-          <span className="mr-2 text-[10px] uppercase tracking-wider text-ink-faint">said</span>
+        <p className="border-t border-line px-4 py-2.5 text-xs leading-relaxed text-ink-mid">
+          <span className="mr-2 text-3xs uppercase tracking-[0.08em] text-ink-faint">said</span>
           {turn.reply}
         </p>
       ) : null}
@@ -211,7 +214,7 @@ function ChangedFiles({ paths }: { paths: string[] }) {
         <span
           key={path}
           title={path}
-          className="bg-[color-mix(in_srgb,var(--color-mark)_12%,transparent)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--color-mark)]"
+          className="bg-[color-mix(in_srgb,var(--color-mark)_12%,transparent)] px-1.5 py-0.5 font-mono text-2xs text-[var(--color-mark)]"
         >
           {basename(path)}
         </span>

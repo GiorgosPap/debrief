@@ -3,7 +3,7 @@ import type { Activity, AgentEvent } from '@debrief/core';
 import { activityInterest, elide, elideEvents, formatDuration, plural } from '@debrief/core';
 import { DENSITY, useFlow } from '../store.js';
 import { TONE, kindStyle, toneOf } from '../kinds.js';
-import { cx } from './ui.js';
+import { FOCUS_RING, cx } from './ui.js';
 
 /**
  * What the agent did inside one chapter — the level below the story.
@@ -47,7 +47,10 @@ export function ActivityList({ activities }: { activities: Activity[] }) {
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="w-full border-t border-line px-4 py-1.5 text-left text-[11px] text-ink-faint transition-colors hover:text-ink-mid"
+          className={cx(
+            'w-full border-t border-line px-4 py-1.5 text-left text-2xs text-ink-faint transition-colors hover:text-ink-mid',
+            FOCUS_RING,
+          )}
         >
           {plural(hidden, 'routine step')} hidden
         </button>
@@ -79,6 +82,7 @@ function ActivityRow({
         className={cx(
           'flex w-full items-start gap-2.5 px-4 py-2 text-left',
           expandable ? 'cursor-pointer hover:bg-hover' : 'cursor-default',
+          FOCUS_RING,
         )}
       >
         <span
@@ -91,16 +95,16 @@ function ActivityRow({
           {style.icon}
         </span>
 
-        <span className="min-w-0 flex-1 truncate text-[12.5px]">
+        <span className="min-w-0 flex-1 truncate text-sm">
           <span className={tone === 'neutral' ? 'text-ink-body' : TONE[tone].text}>
             {activity.title}
           </span>
           {activity.subtitle ? (
-            <span className="ml-2 text-[12px] text-ink-faint">{activity.subtitle}</span>
+            <span className="ml-2 text-xs text-ink-faint">{activity.subtitle}</span>
           ) : null}
         </span>
 
-        <span className="flex shrink-0 items-center gap-2 pt-px text-[11px] tabular-nums text-ink-faint">
+        <span className="flex shrink-0 items-center gap-2 pt-px text-2xs tabular-nums text-ink-faint">
           {activity.durationMs > 5000 ? <span>{formatDuration(activity.durationMs)}</span> : null}
           {expandable ? (
             <svg
@@ -108,7 +112,7 @@ function ActivityRow({
               className={cx('h-3 w-3 transition-transform', open && 'rotate-90')}
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="1.7"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -161,7 +165,7 @@ function EventList({
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="mt-1.5 text-[11px] text-ink-faint transition-colors hover:text-ink-mid"
+          className={cx('mt-1.5 rounded text-2xs text-ink-faint transition-colors hover:text-ink-mid', FOCUS_RING)}
         >
           {hidden} more
         </button>
@@ -178,8 +182,8 @@ function EventLine({ event }: { event: AgentEvent }) {
   if (narration) {
     const text = event.meta?.text ?? event.detail ?? event.title;
     return (
-      <li className="border-l-2 border-line pl-3 text-[12.5px] leading-relaxed text-ink-mid">
-        <span className="mr-2 text-[10px] uppercase tracking-wider text-ink-faint">
+      <li className="border-l-2 border-line pl-3 text-xs leading-relaxed text-ink-mid">
+        <span className="mr-2 text-3xs uppercase tracking-[0.08em] text-ink-faint">
           {event.type === 'THINKING' ? 'thought' : 'said'}
         </span>
         <span className="whitespace-pre-wrap">{clamp(text, 700)}</span>
@@ -188,25 +192,25 @@ function EventLine({ event }: { event: AgentEvent }) {
   }
 
   return (
-    <li className="text-[12.5px] leading-relaxed">
+    <li className="text-xs leading-relaxed">
       <div className="flex items-start gap-2">
         <StatusMark status={event.status} />
         <div className="min-w-0 flex-1">
           <span
             className={cx(
               'block break-all text-ink-body',
-              event.meta?.command && 'font-mono text-[11.5px]',
+              event.meta?.command && 'font-mono text-2xs',
             )}
           >
             {event.title}
           </span>
           {event.detail && event.detail !== event.title ? (
-            <span className="block truncate font-mono text-[11px] text-ink-faint">
+            <span className="block truncate font-mono text-2xs text-ink-faint">
               {event.detail}
             </span>
           ) : null}
           {event.meta?.tests?.total ? (
-            <span className="mt-0.5 inline-flex gap-2 text-[11px]">
+            <span className="mt-0.5 inline-flex gap-2 text-2xs">
               <span className="text-ink-soft">{event.meta.tests.passed} passed</span>
               {event.meta.tests.failed ? (
                 <span className={TONE.alert.text}>{event.meta.tests.failed} failed</span>
@@ -217,22 +221,27 @@ function EventLine({ event }: { event: AgentEvent }) {
             </span>
           ) : null}
           {event.meta?.added !== undefined ? (
-            <span className="mt-0.5 inline-flex gap-2 font-mono text-[11px]">
+            <span className="mt-0.5 inline-flex gap-2 font-mono text-2xs">
               <span className={TONE.change.text}>+{event.meta.added}</span>
               <span className="text-ink-faint">−{event.meta.removed ?? 0}</span>
             </span>
           ) : null}
           {event.meta?.errorText ? (
-            <span className={cx('mt-0.5 block text-[11.5px]', TONE.alert.text)}>
+            <span className={cx('mt-0.5 block text-2xs', TONE.alert.text)}>
               {clamp(event.meta.errorText, 240)}
             </span>
           ) : null}
           {output ? (
             <details className="group mt-1">
-              <summary className="cursor-pointer list-none text-[11px] text-ink-faint transition-colors hover:text-ink-mid">
+              <summary
+                className={cx(
+                  'cursor-pointer list-none rounded text-2xs text-ink-faint transition-colors hover:text-ink-mid',
+                  FOCUS_RING,
+                )}
+              >
                 output
               </summary>
-              <pre className="mt-1 max-h-64 overflow-auto border border-line bg-sunken p-2.5 font-mono text-[11px] leading-relaxed text-ink-mid">
+              <pre className="mt-1 max-h-64 overflow-auto border border-line bg-sunken p-2.5 font-mono text-2xs leading-relaxed text-ink-mid">
                 {clamp(output, 4000)}
               </pre>
             </details>

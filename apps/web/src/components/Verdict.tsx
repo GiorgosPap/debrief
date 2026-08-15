@@ -4,7 +4,7 @@ import { TONE } from '../kinds.js';
 import type { Tone } from '../kinds.js';
 import { useFlow } from '../store.js';
 import { LensToggle } from './LensToggle.js';
-import { StatusPill, cx } from './ui.js';
+import { FOCUS_RING, StatusPill, cx } from './ui.js';
 
 const MAP_HINT_THRESHOLD = 12;
 
@@ -27,7 +27,7 @@ export function Verdict({ view }: { view: SessionView }) {
   return (
     <header className="border-b border-line bg-panel px-8 pt-5 pb-4">
       <div className="mx-auto max-w-[860px]">
-        <div className="flex items-center gap-3 text-[12px] text-ink-faint">
+        <div className="flex items-center gap-3 text-xs text-ink-faint">
           <span className="truncate text-ink-mid">{meta.project}</span>
           <span aria-hidden>·</span>
           <span className="tabular-nums">{formatDuration(summary.durationMs)}</span>
@@ -37,14 +37,14 @@ export function Verdict({ view }: { view: SessionView }) {
           </div>
         </div>
 
-        <h1 className="font-display mt-2 text-[22px] font-semibold leading-snug tracking-tight text-ink">
+        <h1 className="font-display mt-2 text-xl font-semibold leading-snug tracking-tight text-ink">
           {meta.title}
         </h1>
 
         <div className="mt-2 flex flex-wrap items-end gap-x-5 gap-y-2">
           <p
             className={cx(
-              'text-[15px] font-medium leading-snug',
+              'text-base font-medium leading-snug',
               headline.tone === 'neutral' ? 'text-ink-mid' : TONE[headline.tone].text,
             )}
           >
@@ -61,7 +61,7 @@ export function Verdict({ view }: { view: SessionView }) {
           <button
             type="button"
             onClick={() => setLens('map')}
-            className="mt-3 text-[12px] text-ink-faint transition-colors hover:text-ink-mid"
+            className={cx('mt-3 text-xs text-ink-faint transition-colors hover:text-ink-mid', FOCUS_RING)}
           >
             {plural(summary.filesChanged, 'file')} touched — open Map for blast radius →
           </button>
@@ -87,7 +87,7 @@ function ChurnBars({
 }) {
   return (
     <ul
-      className="flex items-end gap-3 font-mono text-[10.5px] tabular-nums text-ink-faint"
+      className="flex items-end gap-3 font-mono text-3xs tabular-nums text-ink-faint"
       aria-label="Change scale"
     >
       <Bar label="files" value={bars.files} max={bars.max} tone="change" />

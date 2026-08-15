@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { SessionMeta, SessionView, Turn } from '@debrief/core';
 import { fetchSession, fetchSessions, watchSession, watchSessions } from './api.js';
 import type { Subscription } from './api.js';
+import { LAB_EXPERIMENTS } from './lab/catalog.js';
 
 /**
  * One control instead of eight filters.
@@ -13,33 +14,35 @@ import type { Subscription } from './api.js';
  */
 export type Density = 'summary' | 'normal' | 'everything';
 
-/** How the open session is shown. Story = timeline, Chat = thread, Map = blast radius. */
-export type SessionLens = 'story' | 'chat' | 'map';
-
-/** Review is the product path; Lab is a sandbox of experimental visualizations. */
-export type Workspace = 'review' | 'lab';
+/**
+ * How the open session is shown. Story = timeline, Chat = thread, Map = blast
+ * radius, Advanced = the fleet/single-agent experiment catalog.
+ */
+export type SessionLens = 'story' | 'chat' | 'map' | 'advanced';
 
 const LENS_KEY = 'debrief-session-lens';
-const WORKSPACE_KEY = 'debrief-workspace';
+const ADVANCED_VIEW_KEY = 'debrief-lab-experiment';
 
 function storedLens(): SessionLens {
   try {
     const value = localStorage.getItem(LENS_KEY);
-    if (value === 'story' || value === 'chat' || value === 'map') return value;
+    if (value === 'story' || value === 'chat' || value === 'map' || value === 'advanced') {
+      return value;
+    }
   } catch {
     // Private browsing should not break the app.
   }
   return 'story';
 }
 
-function storedWorkspace(): Workspace {
+function storedAdvancedExperiment(): string {
   try {
-    const value = localStorage.getItem(WORKSPACE_KEY);
-    if (value === 'review' || value === 'lab') return value;
+    const value = localStorage.getItem(ADVANCED_VIEW_KEY);
+    if (value && LAB_EXPERIMENTS.some((entry) => entry.id === value)) return value;
   } catch {
     // ignore
   }
-  return 'review';
+  return 'scan-funnel';
 }
 
 export interface DensityRule {
@@ -72,7 +75,7 @@ interface FlowState {
   density: Density;
   problemsOnly: boolean;
   lens: SessionLens;
-  workspace: Workspace;
+  advancedExperiment: string;
   init: () => void;
   select: (id: string) => void;
   toggleTurn: (id: string) => void;
@@ -82,7 +85,7 @@ interface FlowState {
   setProblemsOnly: (value: boolean) => void;
   setAllTurns: (open: boolean) => void;
   setLens: (lens: SessionLens) => void;
-  setWorkspace: (workspace: Workspace) => void;
+  setAdvancedExperiment: (id: string) => void;
 }
 
 let listSubscription: Subscription | undefined;
@@ -111,7 +114,7 @@ export const useFlow = create<FlowState>((set, get) => ({
   density: 'summary',
   problemsOnly: false,
   lens: storedLens(),
-  workspace: storedWorkspace(),
+  advancedExperiment: storedAdvancedExperiment(),
 
   init: () => {
     listSubscription?.close();
@@ -197,12 +200,12 @@ export const useFlow = create<FlowState>((set, get) => ({
     set({ lens });
   },
 
-  setWorkspace: (workspace) => {
+  setAdvancedExperiment: (id) => {
     try {
-      localStorage.setItem(WORKSPACE_KEY, workspace);
+      localStorage.setItem(ADVANCED_VIEW_KEY, id);
     } catch {
       // ignore
     }
-    set({ workspace });
+    set({ advancedExperiment: id });
   },
 }));

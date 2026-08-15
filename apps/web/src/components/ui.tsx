@@ -5,6 +5,10 @@ export function cx(...values: (string | false | undefined | null)[]): string {
   return values.filter(Boolean).join(' ');
 }
 
+/** Shared focus-visible treatment — every interactive control uses this, not the UA default. */
+export const FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-mark)]/35 focus-visible:ring-offset-1 focus-visible:ring-offset-panel';
+
 export function Panel({
   title,
   action,
@@ -17,7 +21,7 @@ export function Panel({
   return (
     <section className="border border-line bg-panel">
       <header className="flex items-center justify-between gap-3 border-b border-line px-3.5 py-2.5">
-        <h2 className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-soft">
+        <h2 className="font-mono text-3xs font-medium uppercase tracking-[0.08em] text-ink-soft">
           {title}
         </h2>
         {action}
@@ -49,7 +53,7 @@ export function StatusPill({ status }: { status: SessionStatus }) {
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[11px] font-medium',
+        'inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-2xs font-medium',
         style.className,
       )}
     >
@@ -67,7 +71,7 @@ export function Stat({ label, value, tone }: { label: string; value: string; ton
       <div className={cx('truncate text-xl font-semibold tabular-nums', tone ?? 'text-ink')}>
         {value}
       </div>
-      <div className="mt-0.5 truncate text-[11px] uppercase tracking-[0.12em] text-ink-soft">
+      <div className="mt-0.5 truncate text-2xs uppercase tracking-[0.08em] text-ink-soft">
         {label}
       </div>
     </div>

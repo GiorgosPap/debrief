@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FileStat, Issue } from '@debrief/core';
 import { basename, dirname } from '@debrief/core';
 import { TONE } from '../kinds.js';
-import { Empty, Panel, cx } from './ui.js';
+import { Empty, FOCUS_RING, Panel, cx } from './ui.js';
 
 const VISIBLE_FILES = 8;
 
@@ -23,7 +23,7 @@ export function FileHeatmap({ files }: { files: FileStat[] }) {
           <button
             type="button"
             onClick={() => setShowAll((value) => !value)}
-            className="text-[11px] text-ink-soft transition-colors hover:text-ink-body"
+            className={cx('rounded text-2xs text-ink-soft transition-colors hover:text-ink-body', FOCUS_RING)}
           >
             {showAll ? 'Show less' : `All ${files.length}`}
           </button>
@@ -37,12 +37,12 @@ export function FileHeatmap({ files }: { files: FileStat[] }) {
           {shown.map((file) => (
             <li key={file.path}>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="flex min-w-0 items-baseline text-[12.5px]" title={file.path}>
+                <span className="flex min-w-0 items-baseline text-sm" title={file.path}>
                   {/* The filename is the point, so the directory gives way first. */}
                   <span className="truncate text-ink-faint">{shortDir(file.path)}</span>
                   <span className="shrink-0 text-ink-body">{basename(file.path)}</span>
                 </span>
-                <span className="shrink-0 font-mono text-[10.5px] text-ink-faint">
+                <span className="shrink-0 font-mono text-3xs text-ink-faint">
                   {file.edits ? `${file.edits}e` : ''}
                   {file.edits && file.reads ? ' · ' : ''}
                   {file.reads ? `${file.reads}r` : ''}
@@ -102,10 +102,10 @@ export function IssuesPanel({ issues }: { issues: Issue[] }) {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-[12.5px] text-ink-body">{issue.title}</span>
+                  <span className="truncate text-sm text-ink-body">{issue.title}</span>
                   <span
                     className={cx(
-                      'shrink-0 text-[10.5px] font-medium uppercase tracking-wider',
+                      'shrink-0 text-3xs font-medium uppercase tracking-[0.08em]',
                       issue.resolved ? 'text-ink-faint' : TONE.alert.text,
                     )}
                   >
@@ -113,7 +113,7 @@ export function IssuesPanel({ issues }: { issues: Issue[] }) {
                   </span>
                 </div>
                 {issue.detail ? (
-                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-ink-soft">
+                  <p className="mt-0.5 line-clamp-2 text-2xs leading-relaxed text-ink-soft">
                     {issue.detail}
                   </p>
                 ) : null}
