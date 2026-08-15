@@ -22,6 +22,19 @@
   --font-display: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /*
+   * One scale, named by role rather than by pixel, so a size on screen means
+   * something ("this is a caption") instead of being a one-off value picked
+   * to look right in a single component.
+   */
+  --text-3xs: 10px;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 22px;
+
   --color-canvas: #e6ebea;
   --color-sidebar: #f0f3f2;
   --color-panel: #f7f9f8;
@@ -38,6 +51,9 @@
   --color-ink-faint: #8a9693;
 
   --color-mark: #0f766e;
+  /* Softer than --color-mark: for UI chrome (selection, brand, active tab) —
+     kept out of the "something changed" accent so that signal stays rare. */
+  --color-accent: #3f7d76;
 }
 
 .dark {
@@ -57,6 +73,59 @@
   --color-ink-faint: #4d5956;
 
   --color-mark: #2dd4bf;
+  --color-accent: #6ba39c;
+}
+
+/*
+ * Command console: an ops-room read on the same interface — amber phosphor
+ * on near-black, monospace throughout, square corners. Layered on top of
+ * `.dark` (see theme.ts) so the rose/emerald/amber `dark:` status utilities
+ * still resolve; only the semantic tokens and type change here.
+ */
+.command {
+  --color-canvas: #0a0806;
+  --color-sidebar: #120d09;
+  --color-panel: #16110c;
+  --color-hover: #241a0f;
+  --color-sunken: #070502;
+
+  --color-line: #3a2a18;
+  --color-line-strong: #5c4322;
+
+  --color-ink: #f3dfb8;
+  --color-ink-body: #e8c99a;
+  --color-ink-mid: #c9a876;
+  --color-ink-soft: #a3835a;
+  --color-ink-faint: #6b5535;
+
+  --color-mark: #ffb454;
+  --color-accent: #ff9d2e;
+}
+
+.command body {
+  font-family: var(--font-mono);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      color-mix(in srgb, white 2.5%, transparent) 0px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(900px 480px at 100% 0%, color-mix(in srgb, var(--color-mark) 12%, transparent), transparent 50%),
+    var(--color-canvas);
+}
+
+.command .font-display {
+  font-family: var(--font-mono);
+  font-optical-sizing: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Square off panels/buttons/inputs, but leave circular marks (status dots,
+   avatars — anything using `rounded-full`) alone. */
+.command *:not([class*='rounded-full']) {
+  border-radius: 0 !important;
 }
 
 :root {

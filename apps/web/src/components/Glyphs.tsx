@@ -25,12 +25,12 @@ export function WorkGlyphs({ turn, className }: { turn: Turn; className?: string
         <li
           key={glyph.key}
           className={cx(
-            'inline-flex items-center gap-1 font-mono text-[11px] tabular-nums',
+            'inline-flex items-center gap-1 font-mono text-2xs tabular-nums',
             glyph.tone === 'neutral' ? 'text-ink-faint' : TONE[glyph.tone].text,
           )}
           title={titleOf(glyph)}
         >
-          <span aria-hidden className="text-[12px] leading-none">
+          <span aria-hidden className="text-xs leading-none">
             {glyph.label}
           </span>
           {glyph.count != null && glyph.count > 1 ? <span>{glyph.count}</span> : null}

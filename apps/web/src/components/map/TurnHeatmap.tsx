@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { SessionView, Turn } from '@debrief/core';
 import { plural } from '@debrief/core';
 import { clusterKey, folderLabel } from './folders.js';
-import { cx } from '../ui.js';
+import { cx, FOCUS_RING } from '../ui.js';
 
 interface Cell {
   edits: number;
@@ -43,14 +43,14 @@ export function TurnHeatmap({
 
   return (
     <section className="mt-6">
-      <h2 className="mb-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-soft">
+      <h2 className="mb-2 font-mono text-2xs font-medium uppercase tracking-[0.08em] text-ink-soft">
         Edits by turn
       </h2>
       <div className="overflow-x-auto border border-line bg-panel">
         <table className="w-full min-w-[360px] border-collapse text-left">
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 bg-panel px-2.5 py-2 font-mono text-[10px] font-medium uppercase tracking-wider text-ink-faint">
+              <th className="sticky left-0 z-10 bg-panel px-2.5 py-2 font-mono text-3xs font-medium uppercase tracking-[0.08em] text-ink-faint">
                 Folder
               </th>
               {model.turns.map((turn) => (
@@ -59,7 +59,10 @@ export function TurnHeatmap({
                     type="button"
                     title={turn.request || `Turn ${turn.index + 1}`}
                     onClick={() => onSelectTurn?.(turn.id)}
-                    className="font-mono text-[10px] tabular-nums text-ink-faint transition-colors hover:text-ink"
+                    className={cx(
+                      'rounded font-mono text-3xs tabular-nums text-ink-faint transition-colors hover:text-ink',
+                      FOCUS_RING,
+                    )}
                   >
                     {turn.index + 1}
                   </button>
@@ -72,7 +75,7 @@ export function TurnHeatmap({
               <tr key={folder} className="border-t border-line/80">
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 max-w-[10rem] truncate bg-panel px-2.5 py-1.5 font-mono text-[11px] font-normal text-ink-mid"
+                  className="sticky left-0 z-10 max-w-[10rem] truncate bg-panel px-2.5 py-1.5 font-mono text-2xs font-normal text-ink-mid"
                   title={folderLabel(folder)}
                 >
                   {folderLabel(folder)}

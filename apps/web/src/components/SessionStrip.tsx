@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Activity, Turn } from '@debrief/core';
 import { formatDuration } from '@debrief/core';
 import { TONE } from '../kinds.js';
-import { cx, timeOf } from './ui.js';
+import { FOCUS_RING, cx, timeOf } from './ui.js';
 
 /** Idle longer than this is folded down, so one long pause cannot eat the strip. */
 const GAP_CEILING_MS = 180_000;
@@ -57,7 +57,7 @@ export function SessionStrip({
 
   return (
     <section aria-label="Session timeline" className="select-none">
-      <div className="mb-1.5 flex items-center gap-3 text-[10px] text-ink-faint">
+      <div className="mb-1.5 flex items-center gap-3 text-3xs text-ink-faint">
         <span className="inline-flex items-center gap-1">
           <span className={cx('h-1.5 w-2.5', PHASE_FILL.explore)} /> explore
         </span>
@@ -76,7 +76,7 @@ export function SessionStrip({
             type="button"
             onClick={() => onSelect(band.turn.id)}
             title={`${band.turn.request || 'Session start'} — ${band.turn.outcome}`}
-            className="group relative flex min-w-[10px] flex-col gap-1.5 pt-2.5"
+            className={cx('group relative flex min-w-[10px] flex-col gap-1.5 rounded-sm pt-2.5', FOCUS_RING)}
             style={{ flexGrow: band.weight, flexBasis: 0 }}
           >
             <span className="relative flex h-3.5 flex-col-reverse gap-px overflow-hidden rounded-[3px]">
@@ -111,7 +111,7 @@ export function SessionStrip({
         ))}
       </div>
 
-      <div className="mt-1.5 flex items-center justify-between text-[10.5px] tabular-nums text-ink-faint">
+      <div className="mt-1.5 flex items-center justify-between text-3xs tabular-nums text-ink-faint">
         <span>{timeOf(first.startedAt)}</span>
         <span>{formatDuration(Date.parse(last.endedAt) - Date.parse(first.startedAt))}</span>
         <span>{timeOf(last.endedAt)}</span>

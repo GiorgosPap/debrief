@@ -3,7 +3,7 @@ import type { FileStat, SessionView } from '@debrief/core';
 import { basename, isSensitive, plural } from '@debrief/core';
 import { TONE } from '../kinds.js';
 import { useFlow } from '../store.js';
-import { cx, Empty } from './ui.js';
+import { cx, Empty, FOCUS_RING } from './ui.js';
 import { clusterKey, folderLabel } from './map/folders.js';
 import { layoutTreemap } from './map/treemap.js';
 import { TurnHeatmap } from './map/TurnHeatmap.js';
@@ -73,7 +73,7 @@ export function MapView({ view }: { view: SessionView }) {
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto max-w-[860px] px-8 pt-5 pb-20">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-          <p className="text-[13px] text-ink-mid">
+          <p className="text-sm text-ink-mid">
             <span className="font-medium text-ink">{plural(files.length, 'file')}</span>
             {edited ? (
               <span className="text-ink-faint">
@@ -89,7 +89,7 @@ export function MapView({ view }: { view: SessionView }) {
         </div>
 
         <section className="mb-5">
-          <h2 className="mb-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-soft">
+          <h2 className="mb-2 font-mono text-2xs font-medium uppercase tracking-[0.08em] text-ink-soft">
             Folders
           </h2>
           <div className="flex gap-2 overflow-x-auto pb-1">
@@ -163,8 +163,7 @@ export function MapView({ view }: { view: SessionView }) {
                       <text
                         x={x + 6}
                         y={y + 16}
-                        className="fill-white text-[11px] font-medium"
-                        style={{ fontFamily: 'var(--font-mono)' }}
+                        className="fill-white font-mono text-2xs font-medium"
                       >
                         {truncateLabel(file.name, w / 7)}
                       </text>
@@ -172,8 +171,7 @@ export function MapView({ view }: { view: SessionView }) {
                         <text
                           x={x + 6}
                           y={y + 30}
-                          className="fill-white/75 text-[10px]"
-                          style={{ fontFamily: 'var(--font-mono)' }}
+                          className="fill-white/75 font-mono text-3xs"
                         >
                           {file.edits ? `${file.edits}e` : `${file.reads}r`}
                           {file.added || file.removed ? ` +${file.added}/−${file.removed}` : ''}
@@ -188,7 +186,7 @@ export function MapView({ view }: { view: SessionView }) {
         </section>
 
         {hidden > 0 || showAll ? (
-          <div className="mt-2 flex items-center justify-between text-[12px]">
+          <div className="mt-2 flex items-center justify-between text-xs">
             <p className="text-ink-faint">
               {showAll
                 ? `Showing all ${plural(scoped.length, 'file')}`
@@ -197,7 +195,7 @@ export function MapView({ view }: { view: SessionView }) {
             <button
               type="button"
               onClick={() => setShowAll((value) => !value)}
-              className="text-ink-mid transition-colors hover:text-ink"
+              className={cx('rounded text-ink-mid transition-colors hover:text-ink', FOCUS_RING)}
             >
               {showAll ? 'Show less' : `Show +${hidden}`}
             </button>
@@ -207,7 +205,7 @@ export function MapView({ view }: { view: SessionView }) {
         {active ? (
           <SelectedFile file={active} />
         ) : (
-          <p className="mt-3 text-[12px] text-ink-faint">
+          <p className="mt-3 text-xs text-ink-faint">
             Click a tile for the path. Size is how much work landed there.
           </p>
         )}
@@ -265,12 +263,13 @@ function ClusterChip({
       className={cx(
         'min-w-[7.5rem] shrink-0 border px-3 py-2 text-left transition-colors',
         active
-          ? 'border-[color-mix(in_srgb,var(--color-mark)_45%,var(--color-line))] bg-[color-mix(in_srgb,var(--color-mark)_10%,var(--color-panel))]'
+          ? 'border-[color-mix(in_srgb,var(--color-accent)_45%,var(--color-line))] bg-[color-mix(in_srgb,var(--color-accent)_10%,var(--color-panel))]'
           : 'border-line bg-panel hover:bg-hover',
+        FOCUS_RING,
       )}
     >
-      <span className="block truncate font-mono text-[12px] text-ink">{label}</span>
-      <span className="mt-0.5 block text-[11px] text-ink-faint">
+      <span className="block truncate font-mono text-xs text-ink">{label}</span>
+      <span className="mt-0.5 block text-2xs text-ink-faint">
         {plural(count, 'file')}
         {edits ? <span className={cx('ml-1.5', TONE.change.text)}>{edits}e</span> : null}
         {churn ? <span className="ml-1.5 tabular-nums">Δ{churn}</span> : null}
@@ -289,13 +288,13 @@ function SelectedFile({ file }: { file: MapFile }) {
   return (
     <div className="mt-3 border border-line bg-panel px-3.5 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="min-w-0 font-mono text-[12.5px] text-ink">
+        <p className="min-w-0 font-mono text-sm text-ink">
           <span className="text-ink-faint">{file.folder ? `${file.folder}/` : ''}</span>
           {file.name}
         </p>
-        <span className={cx('text-[11px] font-medium', kindText(file.kind))}>{kindLabel(file.kind)}</span>
+        <span className={cx('text-2xs font-medium', kindText(file.kind))}>{kindLabel(file.kind)}</span>
       </div>
-      <p className="mt-1 text-[12px] text-ink-mid">
+      <p className="mt-1 text-xs text-ink-mid">
         {file.edits ? `${plural(file.edits, 'edit')} · ` : null}
         {file.reads ? `${plural(file.reads, 'read')} · ` : null}
         {file.added || file.removed ? (
@@ -312,7 +311,7 @@ function SelectedFile({ file }: { file: MapFile }) {
 
 function Legend() {
   return (
-    <ul className="flex items-center gap-3 text-[11px] text-ink-faint">
+    <ul className="flex items-center gap-3 text-2xs text-ink-faint">
       <li className="flex items-center gap-1.5">
         <span className={cx('h-2 w-2', TONE.change.fill)} /> edited
       </li>

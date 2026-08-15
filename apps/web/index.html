@@ -18,10 +18,11 @@
       // Runs before first paint so the page never flashes the wrong theme.
       try {
         var stored = localStorage.getItem('debrief-theme');
-        var dark = stored
-          ? stored === 'dark'
-          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDarkOS = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var command = stored === 'command';
+        var dark = stored ? stored === 'dark' || command : isDarkOS;
         document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.classList.toggle('command', command);
       } catch (error) {
         /* storage blocked — fall back to the light default */
       }

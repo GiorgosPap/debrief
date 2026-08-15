@@ -3,7 +3,7 @@ import type { InboxBucket, SessionMeta } from '@debrief/core';
 import { plural } from '@debrief/core';
 import { useFlow } from '../store.js';
 import { ThemeToggle } from './ThemeToggle.js';
-import { cx, relativeTime } from './ui.js';
+import { FOCUS_RING, cx, relativeTime } from './ui.js';
 
 type Tab = InboxBucket | 'all';
 
@@ -12,7 +12,7 @@ const LABELS: { id: Tab; label: string; icon: ReactNode }[] = [
     id: 'primary',
     label: 'Primary',
     icon: (
-      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">
         <circle cx="10" cy="10" r="6.5" />
         <path d="M10 7v3.5M10 13.2h.01" strokeLinecap="round" />
       </svg>
@@ -22,7 +22,7 @@ const LABELS: { id: Tab; label: string; icon: ReactNode }[] = [
     id: 'important',
     label: 'Important',
     icon: (
-      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">
         <path
           d="m10 2.8 2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 13.6l-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L10 2.8Z"
           strokeLinejoin="round"
@@ -34,7 +34,7 @@ const LABELS: { id: Tab; label: string; icon: ReactNode }[] = [
     id: 'other',
     label: 'Other',
     icon: (
-      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">
         <path d="M4 6.5h12M4 10h12M4 13.5h8" strokeLinecap="round" />
       </svg>
     ),
@@ -43,7 +43,7 @@ const LABELS: { id: Tab; label: string; icon: ReactNode }[] = [
     id: 'all',
     label: 'All',
     icon: (
-      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">
         <rect x="3.5" y="4.5" width="13" height="11" rx="1.5" />
         <path d="M7 8h6M7 11h4" strokeLinecap="round" />
       </svg>
@@ -76,8 +76,6 @@ export function Sidebar() {
   const selectedId = useFlow((state) => state.selectedId);
   const select = useFlow((state) => state.select);
   const connected = useFlow((state) => state.connected);
-  const workspace = useFlow((state) => state.workspace);
-  const setWorkspace = useFlow((state) => state.setWorkspace);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<Tab>(storedTab);
 
@@ -102,7 +100,7 @@ export function Sidebar() {
               <rect width="28" height="28" className="fill-ink" />
               <path
                 d="M8 19.5 L14 8.5 L20 19.5"
-                className="stroke-[var(--color-mark)]"
+                className="stroke-[var(--color-accent)]"
                 strokeWidth="2.2"
                 fill="none"
                 strokeLinecap="round"
@@ -110,10 +108,10 @@ export function Sidebar() {
               />
             </svg>
             <div className="min-w-0">
-              <h1 className="font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
-                Flow
+              <h1 className="font-display text-base font-semibold leading-none tracking-tight text-ink">
+                Debrief
               </h1>
-              <p className="mt-0.5 truncate text-[10px] text-ink-faint">sessions</p>
+              <p className="mt-0.5 truncate text-3xs text-ink-faint">sessions</p>
             </div>
           </div>
         </div>
@@ -129,20 +127,21 @@ export function Sidebar() {
                 type="button"
                 onClick={() => chooseTab(entry.id)}
                 className={cx(
-                  'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] transition-colors',
+                  'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors',
                   active
-                    ? 'bg-[color-mix(in_srgb,var(--color-mark)_14%,transparent)] font-semibold text-ink'
+                    ? 'bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)] font-semibold text-ink'
                     : 'text-ink-mid hover:bg-hover hover:text-ink',
+                  FOCUS_RING,
                 )}
               >
-                <span className={cx('shrink-0', active ? 'text-[var(--color-mark)]' : 'text-ink-faint')}>
+                <span className={cx('shrink-0', active ? 'text-[var(--color-accent)]' : 'text-ink-faint')}>
                   {entry.icon}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{entry.label}</span>
                 {count > 0 ? (
                   <span
                     className={cx(
-                      'shrink-0 text-[11px] tabular-nums',
+                      'shrink-0 text-2xs tabular-nums',
                       hot ? 'font-semibold text-[var(--color-mark)]' : 'text-ink-faint',
                     )}
                   >
@@ -155,24 +154,11 @@ export function Sidebar() {
         </nav>
 
         <div className="mt-auto border-t border-line">
-          <button
-            type="button"
-            onClick={() => setWorkspace(workspace === 'lab' ? 'review' : 'lab')}
-            className={cx(
-              'flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] transition-colors',
-              workspace === 'lab'
-                ? 'bg-[color-mix(in_srgb,var(--color-mark)_14%,transparent)] font-semibold text-ink'
-                : 'text-ink-mid hover:bg-hover hover:text-ink',
-            )}
-          >
-            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">Lab</span>
-            <span className="truncate">{workspace === 'lab' ? 'Experiments on' : 'Try fleet viz'}</span>
-          </button>
-          <div className="flex items-center gap-2 px-3 py-2.5 text-[10.5px] text-ink-soft">
+          <div className="flex items-center gap-2 px-3 py-2.5 text-2xs text-ink-soft">
             <span
               className={cx(
                 'h-1.5 w-1.5 rounded-full',
-                connected ? 'bg-[var(--color-mark)]' : 'bg-ink-faint',
+                connected ? 'bg-[var(--color-accent)]' : 'bg-ink-faint',
               )}
             />
             <span className="flex-1 truncate">{connected ? 'Live' : 'Offline'}</span>
@@ -187,9 +173,12 @@ export function Sidebar() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search sessions"
-            className="w-full rounded-md border border-line bg-canvas px-2.5 py-1.5 text-[12.5px] text-ink-body placeholder:text-ink-faint focus:border-line-strong focus:outline-none"
+            className={cx(
+              'w-full rounded-md border border-line bg-canvas px-2.5 py-1.5 text-sm text-ink-body placeholder:text-ink-faint',
+              FOCUS_RING,
+            )}
           />
-          <p className="mt-2 px-0.5 text-[10.5px] uppercase tracking-[0.08em] text-ink-faint">
+          <p className="mt-2 px-0.5 text-2xs uppercase tracking-[0.08em] text-ink-faint">
             {LABELS.find((entry) => entry.id === tab)?.label}
             <span className="ml-1.5 tabular-nums normal-case tracking-normal">
               {visible.length}
@@ -239,9 +228,10 @@ function SessionRow({
       className={cx(
         'flex w-full gap-2.5 px-3 py-2.5 text-left transition-colors',
         active
-          ? 'bg-[color-mix(in_srgb,var(--color-mark)_10%,var(--color-panel))]'
+          ? 'bg-[color-mix(in_srgb,var(--color-accent)_10%,var(--color-panel))]'
           : 'hover:bg-hover/80',
         unread && !active && 'bg-panel',
+        FOCUS_RING,
       )}
     >
       <span
@@ -261,27 +251,27 @@ function SessionRow({
         <span className="flex items-baseline justify-between gap-2">
           <span
             className={cx(
-              'truncate text-[12.5px]',
+              'truncate text-sm',
               unread ? 'font-semibold text-ink' : 'font-medium text-ink-body',
             )}
           >
             {session.project}
           </span>
-          <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-faint">
+          <span className="shrink-0 font-mono text-3xs tabular-nums text-ink-faint">
             {relativeTime(session.updatedAt)}
           </span>
         </span>
 
         <span
           className={cx(
-            'mt-0.5 block truncate text-[13px] leading-snug',
+            'mt-0.5 block truncate text-sm leading-snug',
             unread ? 'font-medium text-ink' : 'text-ink-body',
           )}
         >
           {session.title}
         </span>
 
-        <span className="mt-0.5 block truncate text-[11.5px] text-ink-faint">{preview}</span>
+        <span className="mt-0.5 block truncate text-2xs text-ink-faint">{preview}</span>
       </span>
     </button>
   );
