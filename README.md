@@ -2,20 +2,31 @@
 
 A local, visual flight recorder for Claude Code sessions.
 
+> [!WARNING]
+> **Debrief is under active development.** It works on real sessions today, but the
+> UI, the CLI and the API can still change without notice. Expect rough edges, and
+> please open an issue if a transcript renders wrong.
+
 Claude Code writes everything it does to a JSONL transcript: every file read, every
 edit, every shell command, every retry. It is complete and almost unreadable. Debrief
 turns one of those transcripts into a page you can understand in under a minute:
 what the goal was, what changed, what failed, and where to look.
 
-```
-Reading file…            →   3 problems still open    changed 14 files · tests none run
-Reading file…
-Editing file…                1  Fix the failing auth tests            6m 29s
-Running tests…                  Changed 5 files (+212/−47), 34 tests passing
-Error…
-Fixing…                      2  Now update the docs                     58s
-…161 events                     Changed 1 file (+18/−2)
-```
+![Debrief Story view: a session split into three chapters, the last one still open with a failed typecheck and a question waiting on you](docs/screenshots/story-dark.png)
+
+## Screenshots
+
+The screenshots use a made-up demo session, not a real transcript.
+
+| Story (light theme) | Chat |
+| --- | --- |
+| ![Story view in the light theme](docs/screenshots/story-light.png) | ![Chat view: your prompts and the agent's outcome for each turn](docs/screenshots/chat-dark.png) |
+| **Story** — one chapter per prompt. Failures and open questions stay visible. | **Chat** — the session as a conversation, with what changed under each reply. |
+
+| Map |
+| --- |
+| ![Map view: a treemap of the files the session changed, sized by how much work landed there](docs/screenshots/map-dark.png) |
+| **Map** — which files and folders carry the change, and in which turn. |
 
 ## Why
 
@@ -42,7 +53,7 @@ Fixing…                      2  Now update the docs                     58s
 
 It works on one session's transcript at a time, however long or noisy — it does not
 (yet) aggregate across parallel agents or many sessions at once; see
-[Not in this version](#not-in-this-version).
+[Status and roadmap](#status-and-roadmap).
 
 ## Quick start
 
@@ -60,9 +71,18 @@ For development with hot reload:
 npm run dev        # API on :4319, UI on :4320
 ```
 
-## The four levels
+## Views and levels of detail
 
-The page is built so that reading stops as soon as your question is answered.
+A session opens in one of four views, picked from the tabs at the top right:
+
+| View     | Best for                                                        |
+| -------- | --------------------------------------------------------------- |
+| Story    | Reading the run turn by turn. The default.                      |
+| Chat     | Seeing the run as a conversation: your prompts, the agent's results |
+| Map      | Finding which files and folders carry the change                |
+| Advanced | Experimental views across sessions. Expect these to change.     |
+
+Inside Story, the page is built so that reading stops as soon as your question is answered.
 
 | Level        | What it shows                                              | Default |
 | ------------ | ---------------------------------------------------------- | ------- |
@@ -75,12 +95,13 @@ The page is built so that reading stops as soon as your question is answered.
 A chapter opens itself only when it failed or is waiting on you — disclosure by
 exception. One real session renders as 161 events, 58 activities, **7 chapters**.
 
-Three controls replace the old row of eight category filters: a detail level
-(summary / detail / everything), an "only problems" toggle, and expand-all.
+Three controls change how much you see: a detail level (summary / detail /
+everything), a "problems only" toggle, and expand-all.
 
 ## Theme and colour
 
-Light and dark, toggled from the sun/moon button in the sidebar footer. The app follows
+Three themes — light, dark and `command` (a high-contrast dark variant) — cycled from
+the button in the sidebar footer. The app follows
 your OS setting until you pick one yourself, after which your choice is remembered and
 wins over the system. An inline script in `index.html` applies the theme before first
 paint, so reloading never flashes the wrong colours.
@@ -193,14 +214,14 @@ real summary appears minutes later when the agent reads the task's log. Any tool
 containing a recognisable summary — jest, vitest, pytest (both formats), go, cargo,
 rspec, mocha, dotnet — is parsed and re-labelled as a test result.
 
-Two deliberate deviations from the original brief:
+Two tuning choices that are not obvious:
 
 - The grouping window is **120 s**, not 30 s. A model streaming a long reasoning block
   routinely leaves a minute between two halves of what is plainly one burst of reading,
   and 30 s put identical rows next to each other. It is configurable per call.
 - File importance is `edits × 3 + reads + command mentions`. Edits dominate because a
-  rewritten file matters more than a skimmed one, and with no import graph in the MVP,
-  "named in a shell command" stands in for the brief's dependency count.
+  rewritten file matters more than a skimmed one, and with no import graph yet,
+  "named in a shell command" stands in for a dependency count.
 
 ## Live mode
 
@@ -224,7 +245,7 @@ unreliable for appends across platforms, and it only runs while someone is watch
 npm test
 ```
 
-65 tests over the parser, the command classifier, every test-output dialect, the
+67 tests over the parser, the command classifier, every test-output dialect, the
 aggregation rules, chapter segmentation, salience scoring and the summary heuristics.
 One of them is the headline number: a session whose activity list runs past ten rows
 must still produce fewer than ten chapters. The fixtures are shaped exactly like the
@@ -232,8 +253,10 @@ records Claude Code writes, including the awkward ones: slash-command wrappers, 
 preambles injected as user messages, background task notifications, declined tool
 calls, and results that arrive several lines after their call.
 
-## Not in this version
+## Status and roadmap
 
-Replay with a scrubber, multi-agent adapters, and LLM-written summaries. The summary is
+Debrief is under active development. Not in this version yet: replay with a scrubber,
+adapters for other agents (Codex, Aider), aggregation across many sessions, and
+LLM-written summaries. The summary is
 rules-based on purpose — it is instant, free, and never invents a fact that isn't in the
 transcript.
