@@ -38,22 +38,30 @@ export function Advanced({ view }: { view: SessionView }) {
   const [views, setViews] = useState<SessionView[]>([]);
   const [progress, setProgress] = useState<{ loaded: number; total: number }>();
   const [error, setError] = useState<string>();
+  const [loading, setLoading] = useState(true);
 
   const experiment =
     LAB_EXPERIMENTS.find((entry) => entry.id === experimentId) ?? LAB_EXPERIMENTS[0]!;
 
   useEffect(() => {
     let cancelled = false;
+    // Drop the previous list's results so they are never shown as current.
+    setViews([]);
+    setLoading(true);
     setError(undefined);
     setProgress({ loaded: 0, total: sessions.length });
     void loadFleetViews(sessions, (loaded, total) => {
       if (!cancelled) setProgress({ loaded, total });
     })
       .then((next) => {
-        if (!cancelled) setViews(next);
+        if (cancelled) return;
+        setViews(next);
+        setLoading(false);
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(String(err));
+        if (cancelled) return;
+        setError(String(err));
+        setLoading(false);
       });
     return () => {
       cancelled = true;
@@ -64,8 +72,6 @@ export function Advanced({ view }: { view: SessionView }) {
     () => views.find((entry) => entry.meta.id === view.meta.id) ?? views[0],
     [views, view.meta.id],
   );
-
-  const loading = Boolean(progress && progress.loaded < progress.total && views.length === 0);
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-canvas">
